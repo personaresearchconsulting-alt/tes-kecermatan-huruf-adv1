@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id" oncontextmenu="return false" onselectstart="return false">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>Advanced Assessment - Persona Research & Consulting</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root{--navy:#0b2340;--gold:#d4a017;--gray:#f1f5f9;--danger:#e74c3c;--success:#2ecc71;--blue:#3498db}
+        body { -webkit-user-select: none; user-select: none; margin:0; font-family:'Montserrat', sans-serif; background:#e2e8f0; display:flex; justify-content:center; padding:10px; color:#071130; overflow-x:hidden }
+        .wrap{width:100%; max-width:980px; background:#fff; border-top:6px solid var(--navy); border-radius:8px; min-height:95vh; padding:25px; box-sizing:border-box; box-shadow:0 10px 30px rgba(0,0,0,0.1); display:flex; flex-direction:column}
+        header{border-bottom:2px solid var(--gray); padding-bottom:15px; margin-bottom:20px; text-align:center}
+        .timer-box{font-size: 50px; font-weight: 900; color: #000; font-family: 'Courier New', monospace;}
+        #kolomInfo{font-weight: bold; color: var(--navy); font-size: 18px; background: #e2e8f0; padding: 5px 30px; border-radius: 20px; display:inline-block}
+        #prepOverlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.98); z-index: 1000; flex-direction: column; justify-content: center; align-items: center; }
+        #countdownText { font-size: 150px; font-weight: 900; color: var(--navy); }
+        .acuan td{border:1px solid #cbd5e1; height:65px; text-align:center; font-size:38px; font-weight:900; background:#fff; color:var(--navy)}
+        .acuan td.label{background:var(--gray); font-size:18px; height:40px; color:#475569}
+        .soal-text{font-size:65px; font-weight:900; letter-spacing:15px; background:#f8fafc; padding:25px 45px; border-radius:15px; border:2px solid var(--gray); margin: 25px 0; color: #1e293b}
+        .pilihan-btn {width:75px; height:75px; font-size:32px; font-weight:800; cursor:pointer; border:1px solid #94a3b8; background:#fff; border-radius:10px; margin:0 6px; outline:none; transition: all 0.1s}
+        .pilihan-btn:active { background: var(--navy); color: #fff; transform: scale(0.95); }
+        .card-skor{background:#fff; padding:18px; border-radius:12px; text-align:center; border:1px solid #e2e8f0;}
+        .val-skor { font-size: 36px; font-weight: 900; display: block; line-height: 1.2; }
+        .kat-badge { display:inline-block; padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-top: 8px; text-transform: uppercase;}
+        .bg-sukses { background: #dcfce7; color: #166534; }
+        .bg-warning { background: #fef9c3; color: #854d0e; }
+        .bg-bahaya { background: #fee2e2; color: #991b1b; }
+        .btn-action { padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 800; font-size: 16px; transition: 0.3s; display: flex; align-items: center; gap: 10px; }
+        footer { margin-top: auto; text-align: center; font-size: 13px; padding-top: 25px; color: #64748b; border-top: 1px solid var(--gray); }
+    </style>
+</head>
+<body onkeydown="return (event.keyCode != 123)">
+    <div class="wrap" id="captureArea">
+        <div id="prepOverlay"><div id="countdownText">3</div></div>
+        <header>
+            <h1 style="margin:0; color:var(--navy); text-transform:uppercase; letter-spacing: 2px;">Tes Kecermatan Huruf</h1>
+            <div id="topRow" style="display:none; margin-top:10px">
+                <div class="timer-box" id="timer">00:60</div>
+                <div id="kolomInfo">KOLOM 1 DARI 10</div>
+            </div>
+        </header>
+
+        <div id="loginBox" style="text-align:center; padding:60px 20px">
+            <div style="background:var(--gray); padding:40px; border-radius:15px; display:inline-block; border:1px solid #cbd5e1;">
+                <h2 style="margin-top:0; color:var(--navy)">Siap Uji Fokus?</h2>
+                <input id="username" type="text" placeholder="Nama Lengkap Kamu" style="padding:15px; width:280px; border:2px solid #cbd5e1; border-radius:8px; margin-bottom:20px; text-align:center; font-size:18px; outline:none; font-weight: 600">
+                <br>
+                <button onclick="startLogin()" style="background:var(--navy); color:var(--gold); padding:15px 60px; border:none; border-radius:8px; cursor:pointer; font-weight:800; font-size:18px;">MULAI TES</button>
+            </div>
+        </div>
+
+        <div id="testArea" style="display:none; text-align:center">
+            <div style="max-width:550px; margin:auto">
+                <table class="acuan" id="acuanTable" style="width:100%; border-collapse:collapse"></table>
+            </div>
+            <div id="soal" class="soal-text">---</div>
+            <div id="pilihan" style="margin-top:20px"></div>
+        </div>
+
+        <div id="hasilArea" style="display:none">
+            <h2 style="text-align:center; color:var(--navy)">LAPORAN HASIL EVALUASI</h2>
+            <div id="summaryBox" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:15px; margin-bottom:25px"></div>
+            <div id="narasi" style="background:#f8fafc; padding:25px; border-radius:15px; border:1px solid #e2e8f0; line-height:1.8; font-size:16px;"></div>
+            <div style="max-width:850px; margin:40px auto; background: #fff; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0">
+                <canvas id="chartPauli"></canvas>
+            </div>
+            <div id="actionBtns" style="display:flex; justify-content:center; gap:15px; padding-bottom:30px">
+                <button onclick="downloadPDF()" class="btn-action" style="background:#cbd5e1; color:var(--navy)">💾 SIMPAN PDF</button>
+                <button onclick="kirimWA()" class="btn-action" style="background:#25d366; color:#fff">📲 KIRIM KE ADMIN</button>
+            </div>
+        </div>
+
+        <footer>
+            <b>Persona Research & Consulting</b><br>
+            WA: 0877 4251 5786
+        </footer>
+    </div>
+
+<script>
+    const BANK_STR = ["MWNVU", "EFLTH", "OCGQD", "PRBDS", "KXYHZ", "GJKLY", "AKMNW", "BDEFH", "STXYZ", "PQRSU"];
+    let currentIdx = 0, timerLeft = 60, interval = null, results = [], username = "", activeString = "";
+
+    function startLogin() {
+        username = document.getElementById('username').value;
+        if(!username.trim()) return alert('Masukkan nama kamu!');
+        document.getElementById('loginBox').style.display = 'none';
+        triggerCountdown();
+    }
+
+    function triggerCountdown() {
+        const overlay = document.getElementById('prepOverlay');
+        const countText = document.getElementById('countdownText');
+        overlay.style.display = 'flex';
+        let count = 3; countText.textContent = count;
+        let t = setInterval(() => {
+            count--; if(count > 0) countText.textContent = count;
+            else { clearInterval(t); overlay.style.display = 'none'; startCol(); }
+        }, 1000);
+    }
+
+    function startCol() {
+        timerLeft = 60;
+        document.getElementById('topRow').style.display = 'block';
+        document.getElementById('testArea').style.display = 'block';
+        document.getElementById('kolomInfo').textContent = `KOLOM ${currentIdx + 1} DARI 10`;
+        if(!results[currentIdx]) results.push({t:0, b:0, s:0});
+        activeString = Array.from(BANK_STR[currentIdx]).sort(() => Math.random() - 0.5).join('');
+        renderAcuan(activeString);
+        nextSoal();
+        interval = setInterval(() => {
+            timerLeft--; 
+            document.getElementById('timer').textContent = `00:${String(timerLeft).padStart(2,'0')}`;
+            if(timerLeft <= 0) { 
+                clearInterval(interval); 
+                currentIdx++; 
+                if(currentIdx < 10) triggerCountdown(); else showFinal(); 
+            }
+        }, 1000);
+    }
+
+    function renderAcuan(str) {
+        let h1 = '<tr>', h2 = '<tr>';
+        [...str].forEach((c, i) => { 
+            h1 += `<td>${c}</td>`; 
+            h2 += `<td class="label">${String.fromCharCode(65+i)}</td>`; 
+        });
+        document.getElementById('acuanTable').innerHTML = h1+'</tr>'+h2+'</tr>';
+    }
+
+    function nextSoal() {
+        const mIdx = Math.floor(Math.random()*5);
+        const correct = String.fromCharCode(65+mIdx);
+        const display = [...activeString].filter((_,i) => i !== mIdx).sort(() => Math.random() - 0.5);
+        document.getElementById('soal').textContent = display.join(' ');
+        const cont = document.getElementById('pilihan');
+        cont.innerHTML = '';
+        ['A','B','C','D','E'].forEach(l => {
+            const btn = document.createElement('button'); btn.className = 'pilihan-btn'; btn.textContent = l;
+            btn.onclick = () => { 
+                results[currentIdx].t++; 
+                if(l === correct) results[currentIdx].b++; else results[currentIdx].s++; 
+                nextSoal(); 
+            };
+            cont.appendChild(btn);
+        });
+    }
+
+    function showFinal() {
+        document.getElementById('testArea').style.display = 'none';
+        document.getElementById('topRow').style.display = 'none';
+        document.getElementById('hasilArea').style.display = 'block';
+        const dataTerisi = results.map(r => r.t);
+        const totalSalah = results.reduce((a,b)=>a+b.s,0);
+        const totalBenar = results.reduce((a,b)=>a+b.b,0);
+        const minVal = Math.min(...dataTerisi);
+        const range = Math.max(...dataTerisi) - minVal;
+
+        const getStatus = (v, type) => {
+            if(type==='kec') {
+                if(v >= 35) return {t:'Sangat Lincah', c:'bg-sukses'};
+                if(v >= 20) return {t:'Cukup Bagus', c:'bg-warning'};
+                return {t:'Perlu Latihan', c:'bg-bahaya'};
+            }
+            return v <= 3 ? {t:'Sangat Teliti', c:'bg-sukses'} : {t:'Kurang Teliti', c:'bg-warning'};
+        };
+
+        document.getElementById('summaryBox').innerHTML = `
+            <div class="card-skor"><b>KECEPATAN</b><span class="val-skor" style="color:var(--blue)">${minVal}</span><span class="kat-badge ${getStatus(minVal,'kec').c}">${getStatus(minVal,'kec').t}</span></div>
+            <div class="card-skor"><b>KESALAHAN</b><span class="val-skor" style="color:var(--danger)">${totalSalah}</span><span class="kat-badge ${getStatus(totalSalah,'tel').c}">${getStatus(totalSalah,'tel').t}</span></div>
+            <div class="card-skor"><b>STABILITAS</b><span class="val-skor" style="color:var(--gold)">${range}</span><span class="kat-badge">${range <= 6 ? 'STABIL' : 'FLUKTUATIF'}</span></div>
+            <div class="card-skor"><b>SKOR AKHIR</b><span class="val-skor">${((totalBenar/500)*100).toFixed(1)}</span><span class="kat-badge bg-sukses">SELESAI</span></div>
+        `;
+        document.getElementById('narasi').innerHTML = `Halo <b>${username.toUpperCase()}</b>, kamu telah menyelesaikan simulasi evaluasi kecermatan. Pertahankan fokus dan kecepatanmu untuk hasil yang maksimal!`;
+
+        new Chart(document.getElementById('chartPauli'), { 
+            type: 'line', 
+            data: { 
+                labels: [1,2,3,4,5,6,7,8,9,10], 
+                datasets: [{ label: 'Stamina Fokus', data: dataTerisi, borderColor: '#0b2340', borderWidth: 4, tension: 0.3, fill: true, backgroundColor: 'rgba(11,35,64,0.05)' }] 
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true, max: 70 } }, plugins: { legend: { display: false } } }
+        });
+    }
+
+    function downloadPDF() {
+        const btns = document.getElementById('actionBtns');
+        btns.style.display = 'none';
+        const element = document.getElementById("captureArea");
+        const opt = { margin: 10, filename: `Hasil_${username}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
+        html2pdf().set(opt).from(element).save().then(()=> btns.style.display='flex');
+    }
+
+    function kirimWA() {
+        const totalSalah = results.reduce((a,b)=>a+b.s,0);
+        const minVal = Math.min(...results.map(r=>r.t));
+        const pesan = `*HASIL TES HURUF HILANG*%0ANama: ${username.toUpperCase()}%0AKecepatan: ${minVal}%0AKesalahan: ${totalSalah}`;
+        window.open(`https://wa.me/6287742515786?text=${pesan}`, '_blank');
+    }
+    document.onkeydown = function(e) { if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) return false; }
+</script>
+</body>
+</html>

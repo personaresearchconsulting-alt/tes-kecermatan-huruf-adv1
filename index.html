@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id" oncontextmenu="return false" onselectstart="return false">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Secure Portal - Persona Research & Consulting</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --navy: #0b2340; --gold: #d4a017; --ivory: #f9f9f9; --black: #050505; }
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; background: radial-gradient(circle, #1a3a5f 0%, #050505 100%); height: 100vh; display: flex; justify-content: center; align-items: center; color: white; overflow: hidden; -webkit-user-select: none; user-select: none; }
+        .login-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); padding: 40px; border-radius: 20px; border: 1px solid rgba(212, 160, 23, 0.3); width: 100%; max-width: 400px; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+        .brand-logo { font-size: 2.5rem; color: var(--gold); margin-bottom: 10px; }
+        .input-group { position: relative; margin-bottom: 20px; }
+        .input-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--gold); }
+        input { width: 100%; padding: 15px 15px 15px 45px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: white; box-sizing: border-box; font-size: 1rem; transition: 0.3s; }
+        input:focus { outline: none; border-color: var(--gold); }
+        .btn-login { width: 100%; padding: 15px; background: linear-gradient(45deg, var(--navy), #164273); border: 1px solid var(--gold); color: var(--gold); border-radius: 10px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; }
+        .error-msg { color: #ff4d4d; display: none; font-weight: bold; margin-bottom: 15px; font-size: 0.9rem; border: 1px solid #ff4d4d; padding: 10px; border-radius: 8px; background: rgba(255, 77, 77, 0.1); }
+    </style>
+</head>
+<body onkeydown="return (event.keyCode != 123)">
+
+    <div class="login-card">
+        <div class="brand-logo"><i class="fas fa-user-shield"></i></div>
+        <h2 style="font-weight:300; letter-spacing: 2px;">SECURE ACCESS</h2>
+        <p style="color:#888; font-size:0.8rem; margin-bottom: 30px;">Persona Research & Consulting</p>
+
+        <div id="statusNotice" class="error-msg"></div>
+
+        <div id="loginForm">
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="user" placeholder="Username" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <i class="fas fa-key"></i>
+                <input type="password" id="pass" placeholder="Password">
+            </div>
+            <button class="btn-login" onclick="validateAccess()">Login Portal</button>
+        </div>
+
+        <div style="margin-top:30px; font-size:0.7rem; color:#555; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+            <b>LIMIT: 2 DEVICES | EXP: 06 APR 2026</b><br>
+            Protected by PRC Security Protocol
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            u: "agung",
+            p: "agung2002",
+            exp: new Date("2026-04-06T23:59:59"), // Expired 1 minggu (6 April 2026)
+            target: "hurufadv1.html",
+            maxDevices: 2
+        };
+
+        function validateAccess() {
+            const userIn = document.getElementById('user').value;
+            const passIn = document.getElementById('pass').value;
+            const notice = document.getElementById('statusNotice');
+            const now = new Date();
+
+            // 1. Cek Masa Berlaku
+            if (now > CONFIG.exp) {
+                notice.innerHTML = "<i class='fas fa-clock'></i> MASA AKSES EXPIRED";
+                notice.style.display = "block";
+                return;
+            }
+
+            // 2. Validasi Username & Password
+            if (userIn === CONFIG.u && passIn === CONFIG.p) {
+                
+                // 3. Logika Pembatasan 2 Perangkat
+                let devices = JSON.parse(localStorage.getItem('prc_auth_slots') || "[]");
+                // Fingerprint sederhana berdasarkan resolusi & user agent
+                let currentId = btoa(navigator.userAgent + window.screen.width + window.screen.height).substring(0, 16);
+
+                if (!devices.includes(currentId)) {
+                    if (devices.length >= CONFIG.maxDevices) {
+                        notice.innerHTML = "<i class='fas fa-exclamation-triangle'></i> LIMIT 2 PERANGKAT TERCAPAI";
+                        notice.style.display = "block";
+                        return;
+                    }
+                    devices.push(currentId);
+                    localStorage.setItem('prc_auth_slots', JSON.stringify(devices));
+                }
+
+                // Redirect ke file utama
+                window.location.replace(CONFIG.target);
+            } else {
+                alert("Kredensial salah.");
+            }
+        }
+
+        // Mencegah F12, Ctrl+Shift+I, dll
+        document.onkeydown = function(e) {
+            if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74)) || (e.ctrlKey && e.keyCode == 85)) {
+                return false;
+            }
+        };
+    </script>
+</body>
+</html>
